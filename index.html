@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cattle Box Profitability Model</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell mx-auto max-w-6xl px-4 py-8">
+      <header class="masthead">
+        <div>
+          <p class="eyebrow">Boxed beef model</p>
+          <h1>Cattle box profitability</h1>
+          <p class="lede">
+            Compare buying yearling steers or grown steers, feeding them to a
+            target finish weight, processing them, and selling boxed beef.
+          </p>
+        </div>
+        <section class="decision-card" aria-live="polite">
+          <span class="label">Best option</span>
+          <strong id="bestOption">-</strong>
+          <span id="profitAdvantage">-</span>
+        </section>
+      </header>
+
+      <section class="panel inputs-panel config-panel" aria-label="Configure model assumptions">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Configure first</p>
+              <h2>Options, costs and feed assumptions</h2>
+            </div>
+            <button class="ghost-button" type="button" id="resetButton">Reset</button>
+          </div>
+
+          <div class="config-grid">
+            <div class="input-section">
+              <h3>Batch</h3>
+              <div class="input-grid">
+                <label>Head count <input data-key="headCount" type="number" min="1" step="1" /></label>
+                <label>Target weight kg <input data-key="targetWeight" type="number" min="1" step="1" /></label>
+                <label>Minimum days <input data-key="minimumDays" type="number" min="0" step="1" /></label>
+                <label>Mortality % <input data-key="mortalityRate" type="number" min="0" max="100" step="0.1" /></label>
+              </div>
+            </div>
+
+            <div class="input-section">
+              <h3>Revenue and costs</h3>
+              <div class="input-grid">
+                <label>Transport/head $ <input data-key="transportPerHead" type="number" min="0" step="5" /></label>
+                <label>Processing/head $ <input data-key="processingPerHead" type="number" min="0" step="50" /></label>
+                <label>Optional batch costs $ <input data-key="optionalCosts" type="number" min="0" step="50" /></label>
+              </div>
+            </div>
+
+            <div class="input-section">
+              <h3>Boxed beef yield</h3>
+              <div class="input-grid">
+                <label>Dressing % <input data-key="dressingPercent" type="number" min="1" max="100" step="0.5" /></label>
+                <label>Boxed yield % <input data-key="boxedYieldPercent" type="number" min="1" max="100" step="0.5" /></label>
+                <label>Sale price $/kg <input data-key="boxedBeefPrice" type="number" min="0" step="0.25" /></label>
+              </div>
+            </div>
+
+            <div class="input-section">
+              <h3>Feed</h3>
+              <div class="input-grid">
+                <label>Hay roll price $ <input data-key="hayRollPrice" type="number" min="0" step="1" /></label>
+                <label>Hay roll weight kg <input data-key="hayRollWeight" type="number" min="1" step="5" /></label>
+                <label>Hay wastage % <input data-key="hayWastage" type="number" min="0" max="95" step="0.5" /></label>
+                <label>Hay kg/head/day <input data-key="hayIntake" type="number" min="0" step="0.25" /></label>
+                <label>Lick kg/head/day <input data-key="lickIntake" type="number" min="0" step="0.25" /></label>
+                <label>Barley share % <input data-key="barleyShare" type="number" min="0" max="100" step="1" /></label>
+                <label>Barley $/kg <input data-key="barleyPrice" type="number" min="0" step="0.01" /></label>
+                <label>Lupin $/kg <input data-key="lupinPrice" type="number" min="0" step="0.01" /></label>
+              </div>
+            </div>
+
+            <div class="input-section">
+              <h3>Purchase options</h3>
+              <div class="mini-table" role="table" aria-label="Purchase option assumptions">
+                <div class="mini-row mini-head" role="row">
+                  <span role="columnheader">Option</span>
+                  <span role="columnheader">Kg</span>
+                  <span role="columnheader">$/head</span>
+                  <span role="columnheader">Gain/day</span>
+                </div>
+                <div class="mini-row" role="row">
+                  <span role="cell">Yearling</span>
+                  <input aria-label="Yearling start weight" data-key="yearlingWeight" type="number" min="1" step="1" />
+                  <input aria-label="Yearling purchase price" data-key="yearlingPrice" type="number" min="0" step="50" />
+                  <input aria-label="Yearling daily gain" data-key="yearlingAdg" type="number" min="0.1" step="0.1" />
+                </div>
+                <div class="mini-row" role="row">
+                  <span role="cell">Grown</span>
+                  <input aria-label="Grown start weight" data-key="grownWeight" type="number" min="1" step="1" />
+                  <input aria-label="Grown purchase price" data-key="grownPrice" type="number" min="0" step="50" />
+                  <input aria-label="Grown daily gain" data-key="grownAdg" type="number" min="0.1" step="0.1" />
+                </div>
+              </div>
+            </div>
+          </div>
+      </section>
+
+      <section class="warning-panel" id="warningPanel" aria-live="polite"></section>
+
+      <section class="results-intro">
+        <p class="eyebrow">Results</p>
+        <h2>Comparison below updates as you change the configuration</h2>
+      </section>
+
+      <section class="dashboard-grid" aria-label="Profit dashboard">
+        <article class="panel hero-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Default result</p>
+              <h2>Option comparison</h2>
+            </div>
+            <span class="pill" id="revenuePill">$31/kg boxed beef</span>
+          </div>
+          <div class="option-grid" id="optionCards"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Cost stack</p>
+              <h2>Total cost split</h2>
+            </div>
+          </div>
+          <div class="bars" id="costBars"></div>
+        </article>
+      </section>
+
+      <section class="panel option-detail-panel" aria-label="Individual option detail">
+        <div class="panel-head detail-head">
+          <div>
+            <p class="eyebrow">Option detail</p>
+            <h2>Single option operating view</h2>
+          </div>
+          <div class="option-tabs" role="tablist" aria-label="Choose option detail">
+            <button class="option-tab" type="button" data-option-tab="yearling" role="tab">Yearling steers</button>
+            <button class="option-tab" type="button" data-option-tab="grown" role="tab">Grown steers</button>
+          </div>
+        </div>
+        <div id="optionDetail"></div>
+      </section>
+
+      <section class="panel model-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Formula output</p>
+              <h2>Detailed model</h2>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Yearling steers</th>
+                  <th>Grown steers</th>
+                </tr>
+              </thead>
+              <tbody id="modelRows"></tbody>
+            </table>
+          </div>
+      </section>
+
+      <section class="panel sensitivity-panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Scenario comparison</p>
+            <h2>Base, conservative and optimistic cases</h2>
+          </div>
+        </div>
+        <div class="scenario-grid" id="scenarioTables"></div>
+      </section>
+
+      <section class="panel sensitivity-panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Stress test</p>
+            <h2>Sensitivity</h2>
+          </div>
+        </div>
+        <div class="sensitivity-grid" id="sensitivityTables"></div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
